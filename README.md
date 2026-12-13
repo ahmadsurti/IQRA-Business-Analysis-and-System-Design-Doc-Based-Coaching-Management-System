@@ -50,7 +50,7 @@ TypeScript end to end in a pnpm monorepo.
 - **`apps/server`** — [Hono](https://hono.dev) on Node, SQLite (WAL) through Drizzle, Zod, own session auth (scrypt, HttpOnly cookie), Web Push.
 - **`apps/web`** — React 19, Vite, TanStack Query, Tailwind v4, an installable PWA with push notifications. The API client is typed from the server, so a changed endpoint fails the build instead of the user.
 
-One container serves both the API and the built web app. Hosting costs a few dollars a month; see [docs/DEPLOY.md](docs/DEPLOY.md).
+One Node process serves both the API and the built web app. It deploys straight from GitHub to a Vercel-style host (Railway recommended) with one small persistent volume for the database — no Docker. Hosting costs about US$5 a month; see [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Documentation
 

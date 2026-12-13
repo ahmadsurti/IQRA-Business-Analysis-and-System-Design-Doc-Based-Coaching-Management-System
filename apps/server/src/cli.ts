@@ -1,9 +1,12 @@
-import { mkdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, mkdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import webpush from 'web-push';
 import { type Config, loadConfig } from './config';
 import { type Db, openDatabase, type Sqlite } from './db/client';
 import { runMigrations } from './db/migrate';
+import { backupDirFor } from './modules/system/backup-job';
+import { manualBackup, restoreDatabase } from './modules/system/backup-tools';
 import {
   createOwner,
   formatUserTable,
@@ -11,6 +14,7 @@ import {
   resetPasswordByLoginId,
 } from './modules/users/admin';
 
+/** `db` and `sqlite` open (and migrate) the database on first use; `config` never touches it. */
 interface CliContext {
   db: Db;
   sqlite: Sqlite;
@@ -68,6 +72,53 @@ const COMMANDS: Record<string, Command> = {
       else for (const line of formatUserTable(rows)) console.log(line);
     },
   },
+  vapid: {
+    usage: 'vapid',
+    summary: 'Print a new VAPID key pair for Web Push, as environment lines',
+    async run() {
+      const { publicKey, privateKey } = webpush.generateVAPIDKeys();
+      console.log(`VAPID_PUBLIC_KEY=${publicKey}`);
+      console.log(`VAPID_PRIVATE_KEY=${privateKey}`);
+    },
+  },
+  backup: {
+    usage: 'backup [--out <file>]',
+    summary: 'Save a snapshot of the database (safe while the server runs)',
+    async run(args, ctx) {
+      const { values } = parseArgs({ args, options: { out: { type: 'string' } } });
+      if (!existsSync(ctx.config.DATABASE_PATH)) {
+        throw new Error(`No database at ${ctx.config.DATABASE_PATH}. Is DATABASE_PATH right?`);
+      }
+      const file = manualBackup(ctx.sqlite, ctx.config, values.out);
+      console.log(`Backup written to ${file}`);
+      console.log('It contains personal data: keep it somewhere private.');
+    },
+  },
+  restore: {
+    usage: 'restore <file>',
+    summary: 'Replace the database with a backup (STOP THE SERVER FIRST)',
+    async run(args, { config }) {
+      const { positionals } = parseArgs({ args, allowPositionals: true, options: {} });
+      if (positionals.length !== 1) throw new Error('Give exactly one backup file.');
+      const backupFile = resolve(positionals[0]!);
+      console.warn('!! STOP THE IQRA SERVER BEFORE RESTORING. !!');
+      console.warn('   Restoring under a running server loses data and can leave it inconsistent.');
+      const { preRestore } = restoreDatabase({
+        backupFile,
+        dbPath: config.DATABASE_PATH,
+        backupDir: backupDirFor(config),
+      });
+      console.log(`Restored ${backupFile} as ${config.DATABASE_PATH}`);
+      console.log(
+        preRestore
+          ? `The previous database was saved as ${preRestore}`
+          : 'There was no previous database.',
+      );
+      console.log(
+        'Start the server again. Migrations for a backup from an older version run at boot.',
+      );
+    },
+  },
 };
 
 function usageText(): string {
@@ -90,22 +141,34 @@ async function main(argv: string[]): Promise<number> {
     return 1;
   }
 
-  let sqlite: Sqlite | undefined;
+  let opened: { db: Db; sqlite: Sqlite } | undefined;
   try {
     const config = loadConfig();
-    mkdirSync(dirname(config.DATABASE_PATH), { recursive: true });
-    const opened = openDatabase(config.DATABASE_PATH);
-    sqlite = opened.sqlite;
-    runMigrations(opened.db, sqlite, {
-      backupDir: config.BACKUP_DIR ?? join(dirname(config.DATABASE_PATH), 'backups'),
+    // Opened on first use, so `restore` can replace the file without holding it open, and works
+    // even when the database it is about to replace is too damaged to open.
+    const open = () => {
+      if (!opened) {
+        mkdirSync(dirname(config.DATABASE_PATH), { recursive: true });
+        opened = openDatabase(config.DATABASE_PATH);
+        runMigrations(opened.db, opened.sqlite, { backupDir: backupDirFor(config) });
+      }
+      return opened;
+    };
+    await COMMANDS[name]!.run(args, {
+      config,
+      get db() {
+        return open().db;
+      },
+      get sqlite() {
+        return open().sqlite;
+      },
     });
-    await COMMANDS[name]!.run(args, { db: opened.db, sqlite, config });
     return 0;
   } catch (err) {
     console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
     return 1;
   } finally {
-    sqlite?.close();
+    opened?.sqlite.close();
   }
 }
 

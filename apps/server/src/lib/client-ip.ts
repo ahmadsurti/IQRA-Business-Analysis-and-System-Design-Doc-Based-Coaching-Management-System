@@ -3,10 +3,9 @@ import type { Ctx } from './context';
 
 export function clientIp(c: Ctx): string {
   if (c.get('config').TRUST_PROXY) {
-    const forwarded =
-      c.req.header('fly-client-ip') ??
-      c.req.header('cf-connecting-ip') ??
-      c.req.header('x-forwarded-for')?.split(',')[0]?.trim();
+    // The proxy appends the peer it saw, so the LAST entry is the one a client cannot forge
+    // (a client can put anything at the front). Assumes exactly one trusted proxy hop.
+    const forwarded = c.req.header('x-forwarded-for')?.split(',').at(-1)?.trim();
     if (forwarded) return forwarded;
   }
   try {

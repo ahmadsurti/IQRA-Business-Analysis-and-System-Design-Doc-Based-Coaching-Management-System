@@ -20,9 +20,15 @@ export const phoneSchema = z
   .trim()
   .transform((s) => s.replace(/[\s-]/g, '').replace(/^(\+91|91|0)(?=\d{10}$)/, ''))
   .pipe(z.string().regex(/^[6-9]\d{9}$/, 'Enter a 10-digit mobile number'));
+// `.nullish()` (not a z.undefined() union member) is what lets a key be omitted from the body.
 const optPhone = z
-  .union([z.literal(''), z.null(), z.undefined(), phoneSchema])
+  .union([z.literal(''), phoneSchema])
+  .nullish()
   .transform((v) => (v ? v : null));
+const optDate = z
+  .union([z.literal(''), dateStr])
+  .nullish()
+  .transform((v) => v || null);
 
 export const PAYMENT_MODES = ['cash', 'upi', 'bank', 'cheque', 'other'] as const;
 export type PaymentMode = (typeof PAYMENT_MODES)[number];
@@ -83,11 +89,12 @@ export const batchUpdateSchema = batchSchema
 // ---------- students ----------
 const studentFields = {
   name: text(80).min(2, 'Enter the student name'),
+  // '' is what an empty CSV cell or an unselected <select> sends.
   gender: z
-    .enum(['male', 'female', 'other'])
+    .union([z.literal(''), z.enum(['male', 'female', 'other'])])
     .nullish()
-    .transform((v) => v ?? null),
-  dob: z.union([z.literal(''), z.null(), z.undefined(), dateStr]).transform((v) => v || null),
+    .transform((v) => v || null),
+  dob: optDate,
   school: optText(80),
   address: optText(240),
   fatherName: optText(80),
@@ -105,16 +112,20 @@ const phoneRule = { message: 'Add at least one parent phone number', path: ['fat
 export const studentCreateSchema = z
   .object({
     ...studentFields,
-    joinedOn: z
-      .union([z.literal(''), z.null(), z.undefined(), dateStr])
-      .transform((v) => v || null),
+    joinedOn: optDate,
     batchId: z.string().min(1, 'Choose a batch'),
     monthlyFee: z.number().int().min(0).max(10_000_000_00).nullish(),
   })
   .refine(hasPhone, phoneRule);
 
+// `primaryContact` is re-declared without its default: Zod 4 applies defaults inside .partial(),
+// so any PATCH would otherwise reset the primary contact to 'father'.
 export const studentUpdateSchema = z
-  .object({ ...studentFields, status: z.enum(['active', 'inactive']) })
+  .object({
+    ...studentFields,
+    primaryContact: z.enum(['father', 'mother']),
+    status: z.enum(['active', 'inactive']),
+  })
   .partial();
 
 export const enrollSchema = z.object({ batchId: z.string().min(1) });
@@ -133,9 +144,7 @@ export const importRowSchema = z
     motherPhone: studentFields.motherPhone,
     altPhone: studentFields.altPhone,
     monthlyFee: z.number().int().min(0).max(10_000_000_00).nullish(),
-    joinedOn: z
-      .union([z.literal(''), z.null(), z.undefined(), dateStr])
-      .transform((v) => v || null),
+    joinedOn: optDate,
   })
   .refine(hasPhone, phoneRule);
 export const importSchema = z.object({ rows: z.array(z.unknown()).min(1).max(500) });
@@ -217,9 +226,7 @@ export const noticeSchema = z
     audience: z.enum(['all', 'batch']),
     batchId: z.string().nullish(),
     pinned: z.boolean().default(false),
-    expiresOn: z
-      .union([z.literal(''), z.null(), z.undefined(), dateStr])
-      .transform((v) => v || null),
+    expiresOn: optDate,
   })
   .refine((v) => v.audience === 'all' || Boolean(v.batchId), {
     message: 'Choose a batch',

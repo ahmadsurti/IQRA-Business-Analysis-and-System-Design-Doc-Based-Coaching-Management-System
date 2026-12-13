@@ -12,7 +12,7 @@ const schema = z.object({
   WEB_DIST: z.string().optional(),
   /** Public https origin, e.g. https://iqra.example.com. Used for links and CSRF origin checks. */
   PUBLIC_URL: z.string().url().optional(),
-  /** Set true behind Fly/Cloudflare/nginx so client IPs come from forwarded headers. */
+  /** Set true behind a single reverse proxy (Railway, Render, Caddy) so the client IP comes from X-Forwarded-For. */
   TRUST_PROXY: bool.default(false),
   VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),

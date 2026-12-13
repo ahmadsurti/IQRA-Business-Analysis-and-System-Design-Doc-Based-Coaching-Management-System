@@ -10,3 +10,5 @@ data/
 .DS_Store
 apps/web/dev-dist/
 .claude/
+*.keystore
+*.jks

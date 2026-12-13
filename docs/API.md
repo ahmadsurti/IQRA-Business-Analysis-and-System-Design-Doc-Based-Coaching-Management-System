@@ -108,6 +108,7 @@ The notifier (`lib/notifier.ts`) sends Web Push with VAPID; dead subscriptions (
 | | |
 |---|---|
 | `GET /export/students.csv` · `/export/payments.csv?from&to` · `/export/attendance.csv?from&to&batchId` | `text/csv` with `Content-Disposition: attachment`; UTF-8 BOM so Excel opens ₹ and names correctly; formula-injection safe (prefix cells starting with `= + - @` with `'`) |
+| `GET /export/backup.db` | A fresh, consistent copy of the whole database (SQLite `VACUUM INTO`), `Content-Disposition: attachment; filename="iqra-backup-YYYY-MM-DD.db"`, `Cache-Control: no-store`; audited as `backup.downloaded`. The owner's off-site backup: download it monthly and keep it somewhere safe (it contains personal data). |
 | `GET /audit?limit&before` | → `{items: AuditEntry[]}` newest first |
 
 ## System

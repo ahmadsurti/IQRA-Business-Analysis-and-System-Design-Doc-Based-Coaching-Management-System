@@ -27,8 +27,8 @@
 | Notifications | **Web Push (VAPID)** via `web-push` | No vendor, no per-message cost. | FCM/OneSignal |
 | WhatsApp | `wa.me` deep links with prepared text | Zero cost, no Meta approval. A human taps Send. | WhatsApp Business API |
 | PDFs | Client-side (`pdf-lib`) | No server rendering, works offline once loaded, shareable via the Web Share API. | Headless-Chrome rendering |
-| Hosting | **One container** (Fly.io, region Mumbai, 1 small machine + volume) or any Docker host | ≈ US$3–5 / month. SQLite needs a persistent disk, so serverless is the wrong shape. | Vercel Hobby (non-commercial terms), per-service SaaS stack |
-| Backups | Nightly consistent snapshots (14 kept) + Litestream continuous replication off-site | Local copy for fast rollback; off-site copy for disk loss. | "We'll remember to export" |
+| Hosting | **One Node process with one persistent volume**, deployed straight from GitHub on a Vercel-style platform (Railway recommended; Render or any small VPS also work). No Docker, no Kubernetes | ≈ US$5 / month. SQLite needs a persistent disk, so serverless (Vercel functions) is the wrong shape; the API and the web app are served from one origin so cookies and the PWA just work. | Vercel (no persistent disk), Fly.io/Docker (more moving parts than a 150-student centre needs), per-service SaaS stack |
+| Backups | Nightly consistent snapshots on the volume (14 kept) + a one-click **Download full backup** for the owner to keep off-site | Fast rollback from the snapshots; the owner's monthly download covers losing the volume. | Litestream/object-storage replication (add later if the centre grows); "we'll remember to export" |
 | Lint/format | **Biome** | One tool, zero config. | ESLint + Prettier stack |
 | Tests | **Vitest**, in-memory SQLite, API tested through `app.request()` | Fast and real: the same migrations, no mocks of the database. | Mock-heavy unit tests |
 
@@ -40,14 +40,14 @@ flowchart LR
     PWA[React PWA<br/>service worker + push]
   end
   PWA -- "HTTPS, JSON, cookie session" --> API
-  subgraph One container
+  subgraph One Node process + volume
     API[Hono API + static PWA files]
     DB[(SQLite file<br/>WAL mode)]
     API --> DB
     JOB[Nightly snapshot job]
     JOB --> DB
   end
-  DB -. Litestream .-> S3[(Off-site object storage)]
+  DB -. "owner downloads a backup" .-> OWNER[Owner's own drive]
   API -- Web Push --> PUSH[Browser push service]
   PWA -. "wa.me link (human taps Send)" .-> WA[WhatsApp]
 ```
@@ -150,9 +150,9 @@ Enforcement is layered: **(1)** a `requirePermission()` middleware per route, **
 
 | Topic | Approach |
 |---|---|
-| Deploy | `Dockerfile` (multi-stage) + `fly.toml`; migrations run automatically at boot after a pre-migration snapshot. |
+| Deploy | Build from the repo (`pnpm install --frozen-lockfile && pnpm build`), run `pnpm start`; `railway.json` records the commands. Migrations run automatically at boot after a pre-migration snapshot. |
 | Config | `DATABASE_PATH`, `BACKUP_DIR`, `PUBLIC_URL`, `TRUST_PROXY`, optional `VAPID_*` and `ANDROID_*`. There is no signing secret to leak: session tokens are random and only their hash is stored. |
-| Backups | (a) nightly `VACUUM INTO`-style snapshot to `/data/backups`, 14 retained; (b) Litestream to off-site bucket for continuous replication; (c) documented **restore drill** in `docs/DEPLOY.md`. |
+| Backups | (a) nightly `VACUUM INTO` snapshot to `/data/backups`, 14 retained; (b) the owner downloads a full backup from Settings → Export at least monthly; (c) documented **restore drill** in `docs/DEPLOY.md`. Gap to know about: a lost volume can lose up to the time since the owner's last download. |
 | Monitoring | `/healthz` (checks the DB) + free uptime monitor; structured JSON logs with request IDs. |
 | Cost | ≈ US$3–5/month hosting + a few cents of object storage. Domain optional. |
 | Upgrades | Migrations are forward-only SQL files; every schema change ships with a test that migrates from the previous version. |
@@ -174,5 +174,5 @@ Enforcement is layered: **(1)** a `requirePermission()` middleware per route, **
 ## 12. Upgrade paths we kept open
 
 - **Postgres**: all queries go through Drizzle; the dialect can be swapped if write load or multi-region ever demands it.
-- **Multi-institute SaaS**: one container + volume per institute (isolated data, simple pricing) before any shared-database multi-tenancy.
+- **Multi-institute SaaS**: one service + volume per institute (isolated data, simple pricing) before any shared-database multi-tenancy.
 - **Realtime / offline**: add only when a real user problem demands it.
