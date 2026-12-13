@@ -1,6 +1,9 @@
-import { PageHeader } from '@/ui';
+import { ByRole } from '@/lib/auth';
+import { FamilyHome } from './FamilyHome';
+import { OwnerHome } from './OwnerHome';
+import { StaffHome } from './StaffHome';
 
-// STUB: replaced by the page-building agents. Keep the default export.
+/** "/" once signed in: each role gets its own first screen. */
 export default function HomePage() {
-  return <PageHeader title="Home" />;
+  return <ByRole owner={<OwnerHome />} staff={<StaffHome />} family={<FamilyHome />} />;
 }

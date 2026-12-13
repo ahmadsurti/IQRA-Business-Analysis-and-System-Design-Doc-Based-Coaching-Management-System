@@ -3,6 +3,7 @@ export * from './Badge';
 export * from './Button';
 export * from './Card';
 export * from './Field';
+export * from './Logo';
 export * from './Money';
 export * from './PageHeader';
 export * from './Sheet';

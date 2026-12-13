@@ -4,7 +4,7 @@ import { type ReactNode, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { ActiveStudentProvider, useActiveStudent, useLogout, useSession } from '@/lib/auth';
 import { cn } from '@/lib/format';
-import { Avatar, Sheet, Skeleton, useToast } from '@/ui';
+import { Avatar, Logo, Sheet, Skeleton, useToast } from '@/ui';
 import { NAV, type NavItem } from './nav';
 
 function useOnline() {
@@ -37,19 +37,6 @@ function PwaUpdater() {
     }
   }, [needRefresh, shown, toast, updateServiceWorker]);
   return null;
-}
-
-function Logo({ name }: { name: string }) {
-  return (
-    <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label={`${name} home`}>
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-navy-900 font-display text-lg font-black text-marigold-300">
-        ا
-      </span>
-      <span className="truncate font-display text-lg font-extrabold leading-none text-navy-900">
-        {name}
-      </span>
-    </Link>
-  );
 }
 
 function SideLink({ item }: { item: NavItem }) {

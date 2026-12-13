@@ -1,20 +1,10 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useMe } from '@/lib/auth';
+import { Logo } from '@/ui';
 import { usePublicInstitute } from './usePublicInstitute';
 
-export function Brand({ name, to = '/' }: { name: string; to?: string }) {
-  return (
-    <Link to={to} className="flex min-w-0 items-center gap-2.5" aria-label={`${name} home`}>
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-navy-900 font-display text-xl font-black text-marigold-300">
-        ا
-      </span>
-      <span className="truncate font-display text-xl font-extrabold leading-none text-navy-900">
-        {name}
-      </span>
-    </Link>
-  );
-}
+export const Brand = Logo;
 
 /** Header + footer for screens shown before (or outside) the signed-in shell. */
 export function PublicFrame({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
