@@ -10,7 +10,8 @@
       "!**/meta",
       "!apps/web/public",
       "!pnpm-lock.yaml",
-      "!**/*.css"
+      "!**/*.css",
+      "!**/*.md"
     ]
   },
   "formatter": {
@@ -44,11 +45,7 @@
   },
   "overrides": [
     {
-      "includes": [
-        "**/tests/**",
-        "**/*.test.ts",
-        "**/*.test.tsx"
-      ],
+      "includes": ["**/tests/**", "**/*.test.ts", "**/*.test.tsx"],
       "linter": {
         "rules": {
           "suspicious": {
