@@ -90,7 +90,7 @@ erDiagram
   users ||--o{ push_subscriptions : ""
 ```
 
-Also: `subjects`, `notices`, `audit_log`, `counters` (admission and receipt sequences), `institute` (one row).
+Also: `notices`, `audit_log`, `counters` (admission and receipt sequences), `institute` (one row).
 
 Design notes:
 
@@ -151,7 +151,7 @@ Enforcement is layered: **(1)** a `requirePermission()` middleware per route, **
 | Topic | Approach |
 |---|---|
 | Deploy | `Dockerfile` (multi-stage) + `fly.toml`; migrations run automatically at boot after a pre-migration snapshot. |
-| Config | `DATABASE_PATH`, `SESSION_SECRET`-free design (tokens are random), `VAPID_*` (optional), `PUBLIC_URL`, `TRUST_PROXY`. |
+| Config | `DATABASE_PATH`, `BACKUP_DIR`, `PUBLIC_URL`, `TRUST_PROXY`, optional `VAPID_*` and `ANDROID_*`. There is no signing secret to leak: session tokens are random and only their hash is stored. |
 | Backups | (a) nightly `VACUUM INTO`-style snapshot to `/data/backups`, 14 retained; (b) Litestream to off-site bucket for continuous replication; (c) documented **restore drill** in `docs/DEPLOY.md`. |
 | Monitoring | `/healthz` (checks the DB) + free uptime monitor; structured JSON logs with request IDs. |
 | Cost | ≈ US$3–5/month hosting + a few cents of object storage. Domain optional. |

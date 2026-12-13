@@ -52,7 +52,7 @@ export const authRoutes = new Hono<AppEnv>()
 
     // Always run a verification so response time does not reveal whether the ID exists.
     const ok = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
-    if (!user || !user.active || !ok) {
+    if (!user?.active || !ok) {
       if (user) {
         const failed = user.failedLogins + 1;
         db.update(users)

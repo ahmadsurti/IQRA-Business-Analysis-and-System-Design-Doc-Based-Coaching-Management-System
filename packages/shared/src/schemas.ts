@@ -73,7 +73,12 @@ export const batchSchema = z.object({
   monthlyFee: z.number().int().min(0).max(10_000_000_00),
   active: z.boolean().default(true),
 });
-export const batchUpdateSchema = batchSchema.omit({ academicYearId: true }).partial();
+// `active` is re-declared without batchSchema's default: Zod 4 applies defaults inside
+// .partial(), so a bare rename would otherwise reactivate a deactivated batch.
+export const batchUpdateSchema = batchSchema
+  .omit({ academicYearId: true })
+  .extend({ active: z.boolean() })
+  .partial();
 
 // ---------- students ----------
 const studentFields = {
