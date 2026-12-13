@@ -31,7 +31,15 @@ pnpm seed:demo     # a demo institute with students, payments, attendance and ex
 pnpm dev           # API on :8787, web on :5173 (proxied)
 ```
 
-Open http://localhost:5173. The demo seed prints the sign-in IDs and passwords for an owner, a staff member and a family.
+Open http://localhost:5173 and sign in with a demo account (these exist only in demo data, never in production):
+
+| Role | Login ID | Password |
+|---|---|---|
+| Owner | `9000000001` | `owner-demo-1` |
+| Staff | `9000000002` | `staff-demo-1` |
+| Student / parent | `IQ0001` … `IQ0005` | `family-demo-1` |
+
+The seed refuses to run when the database already has data; `pnpm seed:demo --force` wipes the local database and reloads it (stop the API first).
 
 | Command | What it does |
 |---|---|

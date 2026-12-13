@@ -12,7 +12,7 @@ pnpm lint             # Biome
 
 The database is a single SQLite file (`apps/server/data/iqra.db`, git-ignored). Delete it to start over.
 Create the first owner: `pnpm --filter @iqra/server cli create-owner --name "Your Name" --phone 9876543210`.
-Load demo data: `pnpm seed:demo` (never run against a real database).
+Load demo data: `pnpm seed:demo` (refuses `NODE_ENV=production` and any database that already has students or users; `pnpm seed:demo --force` deletes the local database file and reseeds, so stop the API first). The README lists the demo logins.
 
 ## Repository layout
 
