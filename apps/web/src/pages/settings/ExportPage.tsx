@@ -1,5 +1,13 @@
 import { defaultYearBounds, todayIST } from '@iqra/shared';
-import { CalendarCheck, Download, type LucideIcon, ShieldAlert, Users, Wallet } from 'lucide-react';
+import {
+  CalendarCheck,
+  DatabaseBackup,
+  Download,
+  type LucideIcon,
+  ShieldAlert,
+  Users,
+  Wallet,
+} from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { downloadFile, errorMessage } from '@/lib/api';
 import { Button, Card, Field, Input, PageHeader, Select, useToast } from '@/ui';
@@ -15,6 +23,8 @@ function ExportCard({
   problem,
   path,
   fallbackName,
+  label = 'Download CSV',
+  className,
   children,
 }: {
   icon: LucideIcon;
@@ -25,6 +35,8 @@ function ExportCard({
   problem?: string | null;
   path: string;
   fallbackName: string;
+  label?: string;
+  className?: string;
   children?: ReactNode;
 }) {
   const toast = useToast();
@@ -45,7 +57,7 @@ function ExportCard({
   };
 
   return (
-    <Card className="rise flex flex-col" style={stagger(index)}>
+    <Card className={`rise flex flex-col ${className ?? ''}`} style={stagger(index)}>
       <div className="flex items-start gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-marigold-100 text-marigold-700">
           <Icon size={22} aria-hidden />
@@ -71,7 +83,7 @@ function ExportCard({
           </p>
         ) : null}
         <Button variant="primary" loading={busy} disabled={Boolean(problem)} onClick={download}>
-          <Download size={18} aria-hidden /> Download CSV
+          <Download size={18} aria-hidden /> {label}
         </Button>
       </div>
     </Card>
@@ -138,9 +150,19 @@ export default function ExportPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <ExportCard
+          icon={DatabaseBackup}
+          title="Full backup"
+          index={0}
+          className="border-marigold-300 lg:col-span-2"
+          contents="The whole database in one file: every student, payment, mark, notice and login. This is your off-site insurance if the server is ever lost. Download it every month (every week for the first two months) and keep it on a private drive. Never share it: it holds passwords in scrambled form as well as personal data."
+          path="/export/backup.db"
+          fallbackName={`iqra-backup-${today}.db`}
+          label="Download full backup"
+        />
+        <ExportCard
           icon={Users}
           title="Students"
-          index={0}
+          index={1}
           contents="Every student in one sheet: admission number, name, status, batches, parents and their phone numbers, address, school, date of birth, joining date, fees outstanding and notes."
           path="/export/students.csv"
           fallbackName={`students-${today}.csv`}
@@ -148,7 +170,7 @@ export default function ExportPage() {
         <ExportCard
           icon={Wallet}
           title="Payments"
-          index={1}
+          index={2}
           contents="Every payment in the dates you choose: receipt number, student, date, amount, mode and reference. Voided receipts are included, marked Void with the reason."
           problem={payments.problem}
           path={`/export/payments.csv?${query(payments)}`}
@@ -159,7 +181,7 @@ export default function ExportPage() {
         <ExportCard
           icon={CalendarCheck}
           title="Attendance"
-          index={2}
+          index={3}
           contents="One row per student per class in the dates you choose: date, batch, title and Present, Absent, Late or Excused."
           problem={attendance.problem}
           path={`/export/attendance.csv?${query(attendance, batchId ? { batchId } : undefined)}`}

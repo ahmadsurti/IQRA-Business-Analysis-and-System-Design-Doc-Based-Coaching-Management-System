@@ -45,7 +45,10 @@ export default defineConfig({
       },
     }),
   ],
-  server: { port: 5173, proxy: { '/api': 'http://localhost:8787' } },
+  server: {
+    port: 5173, // changeOrigin stays false: the server's CSRF check compares Origin with Host, so Host must remain localhost:5173.
+    proxy: { '/api': { target: 'http://localhost:8787', changeOrigin: false } },
+  },
   build: { target: 'es2022', sourcemap: true },
   test: { environment: 'jsdom', setupFiles: ['./src/test-setup.ts'], globals: true, css: false },
 });

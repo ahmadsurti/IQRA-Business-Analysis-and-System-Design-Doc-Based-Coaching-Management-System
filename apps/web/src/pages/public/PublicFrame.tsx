@@ -24,7 +24,10 @@ export function PublicFrame({ children, wide = false }: { children: ReactNode; w
           >
             Install app
           </Link>
-          <Link to={me ? '/' : '/login'} className="btn btn-primary btn-sm">
+          <Link
+            to={me ? '/' : '/login'}
+            className="btn btn-primary btn-sm shrink-0 whitespace-nowrap"
+          >
             {me ? 'Open app' : 'Sign in'}
           </Link>
         </nav>
