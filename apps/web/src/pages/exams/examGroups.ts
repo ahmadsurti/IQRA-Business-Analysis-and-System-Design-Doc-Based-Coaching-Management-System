@@ -43,8 +43,10 @@ export function groupExams(items: readonly ExamListItem[], today: string): ExamG
   return groups.filter((g) => g.items.length > 0);
 }
 
-/** 0-100, for the thin progress bar on a card. */
-export const markedPercent = (exam: Pick<ExamListItem, 'markedCount' | 'studentCount'>): number =>
+/** 0-100, for the thin progress bar on a card: students with every subject entered. */
+export const markedPercent = (
+  exam: Pick<ExamListItem, 'completeCount' | 'studentCount'>,
+): number =>
   exam.studentCount > 0
-    ? Math.min(100, Math.round((exam.markedCount / exam.studentCount) * 100))
+    ? Math.min(100, Math.round((exam.completeCount / exam.studentCount) * 100))
     : 0;

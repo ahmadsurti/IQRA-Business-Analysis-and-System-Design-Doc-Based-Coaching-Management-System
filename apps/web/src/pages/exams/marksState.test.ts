@@ -28,6 +28,7 @@ const detail = (marks: ExamDetail['students'][number]['marks'] = {}): ExamDetail
     subjectCount: 2,
     maxTotal: 90,
     markedCount: 0,
+    completeCount: 0,
     studentCount: 3,
   },
   subjects,

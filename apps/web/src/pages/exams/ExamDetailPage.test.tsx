@@ -48,6 +48,7 @@ const detail = (
     subjectCount: 2,
     maxTotal: 90,
     markedCount: over.markedCount ?? 0,
+    completeCount: 0,
     studentCount: 3,
   },
   subjects,

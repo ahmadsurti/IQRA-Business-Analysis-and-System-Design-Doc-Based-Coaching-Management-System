@@ -43,7 +43,7 @@ function ExamsToMark() {
             <ul className="space-y-3">
               {items.map((e, i) => {
                 const pct =
-                  e.studentCount > 0 ? Math.round((e.markedCount / e.studentCount) * 100) : 0;
+                  e.studentCount > 0 ? Math.round((e.completeCount / e.studentCount) * 100) : 0;
                 return (
                   <li key={e.id} className="rise" style={stagger(i)}>
                     <Link
@@ -65,7 +65,7 @@ function ExamsToMark() {
                       <span className="mt-3 block">
                         <span className="mb-1 flex justify-between text-[0.78rem] font-semibold text-ink-soft">
                           <span>
-                            {e.markedCount} of {e.studentCount} marked
+                            {e.completeCount} of {e.studentCount} complete
                           </span>
                           <span className="num">{pct}%</span>
                         </span>

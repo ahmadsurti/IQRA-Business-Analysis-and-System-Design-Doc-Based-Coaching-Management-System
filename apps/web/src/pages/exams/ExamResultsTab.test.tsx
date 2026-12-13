@@ -53,6 +53,7 @@ const ranked = (status: 'draft' | 'published' = 'published'): ExamResults => ({
     subjectCount: 2,
     maxTotal: 90,
     markedCount: 5,
+    completeCount: 5,
     studentCount: 5,
   },
   subjects,

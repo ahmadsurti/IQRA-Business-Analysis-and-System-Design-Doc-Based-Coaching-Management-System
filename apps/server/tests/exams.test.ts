@@ -129,6 +129,7 @@ describe('create exam', () => {
       subjectCount: 3,
       maxTotal: 225,
       markedCount: 0,
+      completeCount: 0,
       studentCount: 4,
     });
     expect(res.json.subjects.map((s: any) => [s.name, s.maxMarks])).toEqual([
@@ -324,7 +325,7 @@ describe('read, update, list, delete', () => {
     expect((await w.staffHttp.get('/api/exams')).status).toBe(200);
   });
 
-  it('counts marked students on the roster only, including absent ones', async () => {
+  it('counts marked students on the roster only, including absent ones, and who is complete', async () => {
     const w = await world();
     const d = await create(w);
     await put(w, d, [
@@ -340,7 +341,8 @@ describe('read, update, list, delete', () => {
       .where(eq(enrollments.studentId, w.chitra.id))
       .run();
     const res = await w.http.get(`/api/exams/${d.exam.id}`);
-    expect(res.json.exam).toMatchObject({ markedCount: 2, studentCount: 3 });
+    // Only Asha has both subjects; Bela has one (absent) and Chitra is off the roster.
+    expect(res.json.exam).toMatchObject({ markedCount: 2, completeCount: 1, studentCount: 3 });
     expect(res.json.students.map((s: any) => s.name)).toEqual(['Asha', 'Bela', 'Dev']);
   });
 

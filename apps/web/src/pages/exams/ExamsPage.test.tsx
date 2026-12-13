@@ -23,6 +23,7 @@ const exam = (over: Partial<ExamListItem> & Pick<ExamListItem, 'id' | 'title'>):
   subjectCount: 3,
   maxTotal: 150,
   markedCount: 0,
+  completeCount: 0,
   studentCount: 20,
   ...over,
 });
@@ -83,7 +84,7 @@ describe('ExamsPage', () => {
     const held = screen.getByRole('link', { name: /Held, no marks/ });
     expect(held).toHaveAttribute('href', '/exams/e1');
     expect(within(held).getByText('Needs marks')).toBeInTheDocument();
-    expect(within(held).getByText('0 of 20 students marked')).toBeInTheDocument();
+    expect(within(held).getByText('0 of 20 complete')).toBeInTheDocument();
     expect(
       within(screen.getByRole('link', { name: /Next week/ })).getByText('Upcoming'),
     ).toBeInTheDocument();

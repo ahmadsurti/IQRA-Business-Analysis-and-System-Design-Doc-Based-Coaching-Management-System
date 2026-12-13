@@ -11,6 +11,7 @@ const exam = (over: Partial<ExamListItem> & Pick<ExamListItem, 'id'>): ExamListI
   subjectCount: 3,
   maxTotal: 150,
   markedCount: 0,
+  completeCount: 0,
   studentCount: 20,
   ...over,
 });
@@ -66,8 +67,8 @@ describe('groupExams', () => {
 });
 
 describe('markedPercent', () => {
-  it('is the share of the roster with something entered, and safe for an empty batch', () => {
-    expect(markedPercent({ markedCount: 12, studentCount: 20 })).toBe(60);
-    expect(markedPercent({ markedCount: 0, studentCount: 0 })).toBe(0);
+  it('is the share of the roster with every subject entered, and safe for an empty batch', () => {
+    expect(markedPercent({ completeCount: 12, studentCount: 20 })).toBe(60);
+    expect(markedPercent({ completeCount: 0, studentCount: 0 })).toBe(0);
   });
 });

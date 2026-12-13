@@ -358,6 +358,7 @@ describe('staff Home', () => {
             subjectCount: 3,
             maxTotal: 100,
             markedCount: 12,
+            completeCount: 9,
             studentCount: 20,
           },
         ],
@@ -372,7 +373,7 @@ describe('staff Home', () => {
     );
     const exam = await screen.findByRole('link', { name: /Unit Test 3/ });
     expect(exam).toHaveAttribute('href', '/exams/e1');
-    expect(exam).toHaveTextContent('12 of 20 marked');
+    expect(exam).toHaveTextContent('9 of 20 complete');
     expect(exam).toHaveTextContent('Std 10 Maths · held 10 Dec 2026');
     expect(m.exams).toHaveBeenCalledWith({ query: { status: 'draft' } });
 

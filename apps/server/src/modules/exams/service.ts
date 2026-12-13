@@ -7,7 +7,7 @@ import type {
   marksSaveSchema,
   StudentResult,
 } from '@iqra/shared';
-import { and, asc, count, countDistinct, desc, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import type { Db, DbLike } from '../../db/client';
 import { batches, enrollments, examMarks, examSubjects, exams, students } from '../../db/schema';
@@ -167,28 +167,35 @@ function toListItems(db: DbLike, rows: ExamRow[]): ExamListItem[] {
       .all()
       .map((r) => [r.batchId, r.n] as const),
   );
-  const markedCounts = new Map(
-    db
-      .select({ examId: exams.id, n: countDistinct(examMarks.studentId) })
-      .from(examMarks)
-      .innerJoin(examSubjects, eq(examSubjects.id, examMarks.examSubjectId))
-      .innerJoin(exams, eq(exams.id, examSubjects.examId))
-      .innerJoin(
-        enrollments,
-        and(
-          eq(enrollments.studentId, examMarks.studentId),
-          eq(enrollments.batchId, exams.batchId),
-          eq(enrollments.status, 'active'),
-        ),
-      )
-      .innerJoin(students, and(eq(students.id, examMarks.studentId), eq(students.status, 'active')))
-      .where(
-        and(inArray(exams.id, examIds), or(isNotNull(examMarks.marks), eq(examMarks.absent, true))),
-      )
-      .groupBy(exams.id)
-      .all()
-      .map((r) => [r.examId, r.n] as const),
-  );
+  // Subjects entered (a mark or "absent") per student, so one query gives both "has any mark" and
+  // "every subject done". Subject teachers fill their own subject at different times, so they differ.
+  const markedCounts = new Map<string, number>();
+  const completeCounts = new Map<string, number>();
+  const perStudent = db
+    .select({ examId: exams.id, entered: count() })
+    .from(examMarks)
+    .innerJoin(examSubjects, eq(examSubjects.id, examMarks.examSubjectId))
+    .innerJoin(exams, eq(exams.id, examSubjects.examId))
+    .innerJoin(
+      enrollments,
+      and(
+        eq(enrollments.studentId, examMarks.studentId),
+        eq(enrollments.batchId, exams.batchId),
+        eq(enrollments.status, 'active'),
+      ),
+    )
+    .innerJoin(students, and(eq(students.id, examMarks.studentId), eq(students.status, 'active')))
+    .where(
+      and(inArray(exams.id, examIds), or(isNotNull(examMarks.marks), eq(examMarks.absent, true))),
+    )
+    .groupBy(exams.id, examMarks.studentId)
+    .all();
+  for (const r of perStudent) {
+    markedCounts.set(r.examId, (markedCounts.get(r.examId) ?? 0) + 1);
+    if (r.entered >= (subjectStats.get(r.examId)?.subjectCount ?? Number.POSITIVE_INFINITY)) {
+      completeCounts.set(r.examId, (completeCounts.get(r.examId) ?? 0) + 1);
+    }
+  }
 
   return rows.map(({ exam, batchName }) => ({
     id: exam.id,
@@ -200,6 +207,7 @@ function toListItems(db: DbLike, rows: ExamRow[]): ExamListItem[] {
     subjectCount: subjectStats.get(exam.id)?.subjectCount ?? 0,
     maxTotal: subjectStats.get(exam.id)?.maxTotal ?? 0,
     markedCount: markedCounts.get(exam.id) ?? 0,
+    completeCount: completeCounts.get(exam.id) ?? 0,
     studentCount: rosterSizes.get(exam.batchId) ?? 0,
   }));
 }

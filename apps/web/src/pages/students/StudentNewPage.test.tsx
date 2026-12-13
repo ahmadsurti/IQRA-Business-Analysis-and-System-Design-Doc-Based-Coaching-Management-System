@@ -171,7 +171,8 @@ describe('StudentNewPage', () => {
     expect(within(sheet).getByText('IQ0042')).toBeInTheDocument();
     expect(within(sheet).getByText('k7m2q9xp')).toBeInTheDocument();
     expect(within(sheet).getByText(/shown only now/i)).toBeInTheDocument();
-    expect(screen.getByText('Aarav Sharma admitted as IQ0042.')).toBeInTheDocument();
+    // No toast: it would cover the Copy and WhatsApp buttons in the sheet.
+    expect(screen.queryByText('Aarav Sharma admitted as IQ0042.')).not.toBeInTheDocument();
   });
 
   it('after the sheet closes offers Add another and Open profile, and forgets the password', async () => {

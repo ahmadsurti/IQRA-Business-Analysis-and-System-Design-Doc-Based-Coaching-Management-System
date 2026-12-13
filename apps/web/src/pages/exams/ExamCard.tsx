@@ -22,9 +22,9 @@ export function ExamStatus({ exam, group }: { exam: ExamListItem; group: ExamGro
       </Badge>
     );
   }
-  return exam.studentCount > 0 && exam.markedCount >= exam.studentCount ? (
+  return exam.studentCount > 0 && exam.completeCount >= exam.studentCount ? (
     <Badge tone="info">
-      <ClipboardCheck size={13} strokeWidth={3} aria-hidden /> All students marked
+      <ClipboardCheck size={13} strokeWidth={3} aria-hidden /> Ready to publish
     </Badge>
   ) : (
     <Badge tone="warn">
@@ -43,7 +43,7 @@ export function ExamCard({
   group: ExamGroupId;
   index: number;
 }) {
-  const complete = exam.studentCount > 0 && exam.markedCount >= exam.studentCount;
+  const complete = exam.studentCount > 0 && exam.completeCount >= exam.studentCount;
   return (
     <Link
       to={`/exams/${exam.id}`}
@@ -69,7 +69,7 @@ export function ExamCard({
             {pluralize(exam.subjectCount, 'subject')} · {formatMarks(exam.maxTotal)} marks
           </span>
           <span>
-            {exam.markedCount} of {pluralize(exam.studentCount, 'student')} marked
+            {exam.completeCount} of {exam.studentCount} complete
           </span>
         </div>
         <div aria-hidden className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper-deep">

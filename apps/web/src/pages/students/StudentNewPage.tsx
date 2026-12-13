@@ -17,17 +17,7 @@ import type { z } from 'zod';
 import { api, applyFieldErrors, errorMessage, unwrap } from '@/lib/api';
 import { useUnsavedGuard } from '@/lib/useUnsavedGuard';
 import { useAcademicYears, useBatches } from '@/pages/settings/queries';
-import {
-  Button,
-  ButtonLink,
-  ErrorState,
-  Field,
-  Input,
-  MoneyInput,
-  PageHeader,
-  Select,
-  useToast,
-} from '@/ui';
+import { Button, ButtonLink, ErrorState, Field, Input, MoneyInput, PageHeader, Select } from '@/ui';
 import { refreshPeople } from './queries';
 import { StudentAdmitted } from './StudentAdmitted';
 import { Group, StudentFields } from './StudentFields';
@@ -56,7 +46,6 @@ const blank = (): In => ({
 /** /students/new (owner): admits a student, creates the family login and the fee plan in one go. */
 export default function StudentNewPage() {
   const qc = useQueryClient();
-  const toast = useToast();
   const batches = useBatches();
   const years = useAcademicYears();
   const [formError, setFormError] = useState<string | null>(null);
@@ -110,7 +99,6 @@ export default function StudentNewPage() {
     try {
       const res = await unwrap(api.students.$post({ json: values }));
       void refreshPeople(qc);
-      toast.success(`${res.student.name} admitted as ${res.student.admissionNo}.`);
       setCreated(res.student);
       setCredentials(res.credentials);
     } catch (e) {

@@ -340,6 +340,8 @@ export interface ExamListItem {
   maxTotal: number;
   /** Students with at least one mark entered. */
   markedCount: number;
+  /** Students with every subject entered (a mark or absent). Never more than markedCount. */
+  completeCount: number;
   studentCount: number;
 }
 
